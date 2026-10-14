@@ -15,9 +15,11 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
 /**
- * Relaunches the Home Assistant companion app when it is frozen (docs/ROADMAP.md, phase 2.5).
+ * Relaunches the Home Assistant companion app when it is frozen or gone (docs/ROADMAP.md, phase 2.5).
  *
- * A crashed or killed app is already handled by the home role; a *frozen* one is still "running". Signals:
+ * A crashed or killed app is *not* reliably handled by the home role (a WebView update killed it at night and the sidecar's own
+ * screen stayed in front for hours), so while the kiosk is locked [checkMissing] starts it again whenever something else is
+ * in front. A *frozen* one is still "running". Signals:
  *  1. **UI probe**: while the app is in front, the accessibility tree of its window is fetched every [probe] seconds. A
  *     frozen UI thread cannot answer, the root comes back null (measured: within ~3 s). [BAD_PROBES] in a row = frozen.
  *  2. **ANR dialog**: Android's "isn't responding" dialog (package `android`, buttons `aerr_close` / `aerr_wait`), found by
@@ -95,8 +97,8 @@ object CompanionWatchdog {
             gaveUpUntil = 0
             restartTimes.clear()
             EventBus.emit("status_changed")
-            return
         }
+        // the tick runs with the switch off too: a locked kiosk without its dashboard is put right either way (see [checkMissing])
         handler.postDelayed(tick, 3_000)
     }
 
@@ -107,7 +109,7 @@ object CompanionWatchdog {
 
     private fun schedule(c: Context) {
         handler.removeCallbacks(tick)
-        if (enabled(c)) handler.postDelayed(tick, probeMs(c))
+        handler.postDelayed(tick, probeMs(c))
     }
 
     /** The target app was (re)launched by us: it gets [startup] seconds to show real content. */
@@ -138,9 +140,59 @@ object CompanionWatchdog {
         return null
     }
 
+    /** Something is on screen on purpose: an alarm or timer, the PIN pad, the idle screen, a voice turn, the system update. */
+    private fun busy(c: Context): Boolean =
+        AlarmService.ringingId != null || AlarmService.ringingTimerId != null || UpdateAutomation.isArmed() ||
+            UiHost.isShowing(UiHost.PIN) || UiHost.isShowing(UiHost.ALARM) || UiHost.isShowing(UiHost.GLANCE) || UiHost.isShowing(UiHost.VOICE)
+
+    private val away = LockPolicy.AwayTracker()
+    private var missingAttempts = 0
+
+    /**
+     * The companion app is simply *not there* while the kiosk is locked: it crashed, was killed (a WebView update kills every
+     * app that uses it) or never started, and the sidecar or the launcher is in front. The freeze probes below only look at the
+     * companion while it is in front, so they never saw this. After a short grace period it is started again, with lock task,
+     * and again every few seconds while it stays away. Not counted against the restart limit (giving up would leave the kiosk
+     * open) and independent of the watchdog switch.
+     * @return true while the dashboard is missing.
+     */
+    private fun checkMissing(c: Context, target: String, now: Long): Boolean {
+        val locked = Prefs.lockdown(c)
+        val interactive = c.getSystemService(PowerManager::class.java).isInteractive
+        val others = KioskController.effectiveAllowlist(c) - target - c.packageName
+        val missing = locked && interactive && SidecarAccessibilityService.instance != null &&
+            LockPolicy.dashboardMissing(locked, busy(c), KioskController.lastForeground, target, others)
+        if (!missing) missingAttempts = 0
+        if (!away.observe(missing, now) || !missing) return missing
+
+        missingAttempts++
+        restarts++
+        lastReason = "missing"
+        lastRestartAt = System.currentTimeMillis()
+        if (KioskController.isDeviceOwner(c)) {
+            // an earlier hide/unhide that was cut short would leave the app hidden, which no launch can undo
+            val dpm = c.getSystemService(android.app.admin.DevicePolicyManager::class.java)
+            runCatching { if (dpm.isApplicationHidden(KioskController.admin(c), target)) dpm.setApplicationHidden(KioskController.admin(c), target, false) }
+        }
+        noteLaunch()
+        val started = KioskController.launchTarget(c, lockTask = true, dashboard = true)
+        // a launch that keeps failing is logged on the first attempt and then rarely, the log is only 100 entries long
+        if (missingAttempts == 1 || missingAttempts % 15 == 0) {
+            WatchdogLog.add(c, "restart", "missing", (if (started) "relaunch" else "launch_failed") + if (missingAttempts > 1) " x$missingAttempts" else "")
+        }
+        EventBus.emit("companion_restarted", mapOf("reason" to "missing", "method" to "relaunch", "count" to restarts, "package" to target))
+        Log.i(TAG, "dashboard missing (front=${KioskController.lastForeground}), relaunched $target: started=$started attempt=$missingAttempts")
+        state = "restarting"
+        responsive = null
+        EventBus.emit("status_changed")
+        return true
+    }
+
     private fun probe(c: Context) {
         val now = SystemClock.elapsedRealtime()
         val target = KioskController.targetPackage(c) ?: run { state = "idle"; return }
+        if (checkMissing(c, target, now)) return
+        if (!enabled(c)) { state = "off"; return }
         if (now < gaveUpUntil) { // stays visible (UI, Home Assistant) however the app is doing meanwhile
             state = "gave_up"
             responsive = null

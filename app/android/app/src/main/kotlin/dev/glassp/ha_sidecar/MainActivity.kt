@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.ContextCompat
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
@@ -17,7 +18,13 @@ import io.flutter.embedding.engine.FlutterEngine
 
 /** The one Flutter activity: normal app UI plus the PIN, alarm and idle pages (see [UiHost]). */
 class MainActivity : FlutterActivity() {
+    private companion object {
+        const val PIN_IDLE_MS = 30_000L
+    }
+
     private var overlayOnly = false
+    private val idle = Handler(Looper.getMainLooper())
+    private val pinIdle = Runnable { if (UiHost.route == UiHost.PIN) closeRoute() }
     private val alarmEnded = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (UiHost.route == UiHost.ALARM) closeRoute()
@@ -51,16 +58,31 @@ class MainActivity : FlutterActivity() {
         super.onResume()
         UiHost.activity = this
         UiHost.resumed = true
+        // brought back from Recents (no new intent) after the kiosk was locked meanwhile: still no management screens
+        if (UiHost.route == UiHost.MAIN && Prefs.lockdown(this)) applyRoute(UiHost.MAIN)
         applyFlags(UiHost.route)
         UiHost.announce(UiHost.route)
     }
 
     override fun onPause() {
         UiHost.resumed = false
+        idle.removeCallbacks(pinIdle)
         super.onPause()
     }
 
+    // An open PIN pad nobody is typing on must not keep the dashboard hidden: back to it after a quiet spell.
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        armPinIdle()
+        return super.dispatchTouchEvent(ev)
+    }
+
+    private fun armPinIdle() {
+        idle.removeCallbacks(pinIdle)
+        if (UiHost.route == UiHost.PIN) idle.postDelayed(pinIdle, PIN_IDLE_MS)
+    }
+
     override fun onDestroy() {
+        idle.removeCallbacks(pinIdle)
         runCatching { unregisterReceiver(alarmEnded) }
         if (UiHost.activity === this) {
             UiHost.activity = null
@@ -70,10 +92,14 @@ class MainActivity : FlutterActivity() {
     }
 
     /** Window flags per page: over the lock screen, screen on, no screenshots of the PIN pad, immersive idle screen. */
-    private fun applyRoute(r: String) {
+    private fun applyRoute(requested: String) {
+        // While the kiosk is locked the main page is never shown, the PIN pad is (overlayOnly stays false, so a correct PIN
+        // lands on the main page and cancelling returns to the dashboard).
+        val r = LockPolicy.effectiveRoute(requested, Prefs.lockdown(this))
         UiHost.route = r
         applyFlags(r)
         UiHost.announce(r)
+        armPinIdle()
         EventBus.emit("status_changed")
     }
 

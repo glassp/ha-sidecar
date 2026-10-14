@@ -897,6 +897,7 @@
     "reason_anr": "reagiert nicht",
     "reason_startup_hang": "beim Start hängengeblieben",
     "reason_manual": "manuell",
+    "reason_missing": "Dashboard fehlte",
     "reason_beacon": "Dashboard reagiert nicht"
   },
   "wakeword": {
