@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A look for the voice screen and the docked card: one palette, used by the Flutter page (as its theme) and sent to the native
 /// card (as `#RRGGBB` strings), so both always match. Add a skin by adding an entry to [VoiceSkin.all].

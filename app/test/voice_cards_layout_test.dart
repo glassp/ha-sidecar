@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ha_sidecar/ui/voice_cards.dart';
 import 'package:ha_sidecar/voice/voice_card.dart';
