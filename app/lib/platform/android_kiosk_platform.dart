@@ -142,7 +142,8 @@ class AndroidKioskPlatform implements KioskPlatform {
       _call('upsertAlarm', {'alarm': alarm.toMap()});
 
   @override
-  Future<void> removeAlarm(String id) => _call('removeAlarm', {'id': id});
+  Future<void> removeAlarm(String id, {bool byUser = false}) =>
+      _call('removeAlarm', {'id': id, 'by_user': byUser});
 
   @override
   Future<void> stopAlarm() => _call('stopAlarm');

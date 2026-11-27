@@ -107,7 +107,7 @@
         },
         "days": {
           "name": "Days",
-          "description": "Empty means once."
+          "description": "Empty means once (on the next occurrence of the time, or on the date)."
         },
         "label": {
           "name": "Label",
@@ -124,6 +124,14 @@
         "snooze_minutes": {
           "name": "Snooze minutes",
           "description": "Snooze duration."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Ring once on exactly this day (only without days). A passed moment never rings."
+        },
+        "managed_by": {
+          "name": "Managed by",
+          "description": "Who keeps this alarm up to date, e.g. sleep_tracker. Shown in the app; the alarm stays editable there and hand changes are reported as alarm_edited / alarm_deleted events."
         }
       }
     },

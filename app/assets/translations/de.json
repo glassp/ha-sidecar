@@ -670,7 +670,10 @@
     "mute_for": "Wecker stummschalten für",
     "mute_day": "1 Tag",
     "mute_week": "1 Woche",
-    "mute_forever": "Bis ich es ausschalte"
+    "mute_forever": "Bis ich es ausschalte",
+    "on_date": "{weekday} {day}.{month}.",
+    "managed": "von Home Assistant verwaltet",
+    "edited": "von Hand geändert"
   },
   "alarm": {
     "ringing": "Wecker",

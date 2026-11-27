@@ -146,6 +146,9 @@ class AlarmsSensor(SidecarEntity, SensorEntity):
                     "enabled": a["enabled"],
                     "skip_next": a.get("skip_next", False),
                     "next": _iso(a.get("next")),
+                    "date": a.get("date"),
+                    "managed_by": a.get("managed_by") or None,
+                    "edited_at": _iso(a.get("edited_at") or None),
                 }
                 for a in self._state.get("alarms") or []
             ],

@@ -7,11 +7,18 @@ import android.content.Intent
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 
 /**
  * @param days ISO weekdays (1 = Monday .. 7 = Sunday); empty = one-shot.
+ * @param date one-shot on exactly this day (ISO `yyyy-MM-dd`, local); null = the next occurrence of the time.
+ *   Ignored for repeating alarms. A dated alarm whose moment has passed never rings.
  * @param snoozedUntil epoch ms; when in the future it overrides the regular schedule.
+ * @param managedBy who keeps this alarm up to date (e.g. `sleep_tracker`); empty = set by hand. Only a marker:
+ *   managed alarms stay editable in the app.
+ * @param editedAt epoch ms of the last change made by hand in the app (0 = never, or reset by a remote update),
+ *   so whoever manages the alarm can notice the edit even if it missed the `alarm_edited` event.
  */
 data class Alarm(
     val id: String,
@@ -24,11 +31,19 @@ data class Alarm(
     val snoozedUntil: Long = 0,
     /** Repeating alarm: ring on the occurrence after the next one (e.g. "skip tomorrow's alarm"). */
     val skipNext: Boolean = false,
+    val date: String? = null,
+    val managedBy: String = "",
+    val editedAt: Long = 0,
 ) {
     fun nextTriggerMillis(now: Long = System.currentTimeMillis()): Long? {
         if (!enabled) return null
         if (snoozedUntil > now) return snoozedUntil
         val zone = ZoneId.systemDefault()
+        if (days.isEmpty() && date != null) {
+            val on = runCatching { LocalDate.parse(date) }.getOrNull() ?: return null
+            val at = on.atTime(hour, minute).atZone(zone).toInstant().toEpochMilli()
+            return if (at > now) at else null
+        }
         val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         var toSkip = if (skipNext && days.isNotEmpty()) 1 else 0
         for (offset in 0L..14L) {
@@ -47,11 +62,13 @@ data class Alarm(
         .put("days", JSONArray(days.sorted()))
         .put("label", label).put("enabled", enabled)
         .put("snooze_minutes", snoozeMinutes).put("snoozed_until", snoozedUntil).put("skip_next", skipNext)
+        .put("date", date ?: JSONObject.NULL).put("managed_by", managedBy).put("edited_at", editedAt)
 
     fun toMap(): Map<String, Any?> = mapOf(
         "id" to id, "hour" to hour, "minute" to minute, "days" to days.sorted(),
         "label" to label, "enabled" to enabled, "snooze_minutes" to snoozeMinutes,
         "snoozed_until" to snoozedUntil, "skip_next" to skipNext, "next" to nextTriggerMillis(),
+        "date" to date, "managed_by" to managedBy, "edited_at" to editedAt,
     )
 
     companion object {
@@ -67,6 +84,9 @@ data class Alarm(
                 snoozeMinutes = o.optInt("snooze_minutes", 9),
                 snoozedUntil = o.optLong("snoozed_until", 0),
                 skipNext = o.optBoolean("skip_next", false),
+                date = o.optString("date", "").takeIf { it.isNotBlank() && it != "null" && !o.isNull("date") },
+                managedBy = o.optString("managed_by", ""),
+                editedAt = o.optLong("edited_at", 0),
             )
         }
     }

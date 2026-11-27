@@ -670,7 +670,10 @@
     "mute_for": "Mute alarms for",
     "mute_day": "1 day",
     "mute_week": "1 week",
-    "mute_forever": "Until I turn it off"
+    "mute_forever": "Until I turn it off",
+    "on_date": "{weekday} {day}/{month}",
+    "managed": "managed by Home Assistant",
+    "edited": "changed by hand"
   },
   "alarm": {
     "ringing": "Alarm",

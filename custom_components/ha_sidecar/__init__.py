@@ -64,6 +64,10 @@ SERVICES: dict[str, vol.Schema] = {
             vol.Optional("label", default=""): cv.string,
             vol.Optional("enabled", default=True): cv.boolean,
             vol.Optional("snooze_minutes", default=9): vol.All(vol.Coerce(int), vol.Range(min=1, max=60)),
+            # one-shot on exactly this day (only without days); a passed moment never rings
+            vol.Optional("date"): cv.date,
+            # who keeps the alarm up to date (shown in the app; the alarm stays editable there)
+            vol.Optional("managed_by", default=""): cv.string,
         }
     ),
     "cancel_alarm": vol.Schema({**_TARGET, vol.Required("alarm_id"): cv.string}),
@@ -171,6 +175,8 @@ def _build_command(service: str, data: dict) -> tuple[str, dict]:
         return "set_allowlist", {"packages": data["packages"]}
     if service == "set_alarm":
         t = data["time"]
+        if data.get("date") is not None and data["days"]:
+            raise ServiceValidationError("Give either days (repeating) or date (once on that day), not both")
         return "set_alarm", {
             "alarm": {
                 "id": data.get("alarm_id") or f"ha-{t.hour:02d}{t.minute:02d}-{'-'.join(data['days']) or 'once'}",
@@ -180,6 +186,9 @@ def _build_command(service: str, data: dict) -> tuple[str, dict]:
                 "label": data["label"],
                 "enabled": data["enabled"],
                 "snooze_minutes": data["snooze_minutes"],
+                "date": data["date"].isoformat() if data.get("date") else None,
+                "managed_by": data["managed_by"],
+                "edited_at": 0,  # a remote update clears the "changed by hand" mark
             }
         }
     if service == "cancel_alarm":

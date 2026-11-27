@@ -76,6 +76,12 @@ set_alarm:
         number:
           min: 1
           max: 60
+    date:
+      selector:
+        date:
+    managed_by:
+      selector:
+        text:
 
 cancel_alarm:
   fields:

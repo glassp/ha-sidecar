@@ -202,6 +202,9 @@ class AlarmSpec {
     this.snoozeMinutes = 9,
     this.skipNext = false,
     this.next,
+    this.date,
+    this.managedBy = '',
+    this.editedAt = 0,
   });
 
   final String id;
@@ -218,6 +221,41 @@ class AlarmSpec {
   final bool skipNext;
   final int? next;
 
+  /// One-shot on exactly this day (`yyyy-MM-dd`); null = the next occurrence of the time.
+  final String? date;
+
+  /// Who keeps this alarm up to date (e.g. `sleep_tracker`); empty = set by hand. Still editable.
+  final String managedBy;
+
+  /// Epoch ms of the last change made by hand in the app; 0 = none since the last remote update.
+  final int editedAt;
+
+  bool get managed => managedBy.isNotEmpty;
+
+  /// The same alarm as changed by hand in the app: keeps date and manager, marks the edit.
+  AlarmSpec editedByUser({
+    int? hour,
+    int? minute,
+    List<int>? days,
+    String? label,
+    bool? enabled,
+    int? snoozeMinutes,
+  }) {
+    final newDays = days ?? this.days;
+    return AlarmSpec(
+      id: id,
+      hour: hour ?? this.hour,
+      minute: minute ?? this.minute,
+      days: newDays,
+      label: label ?? this.label,
+      enabled: enabled ?? this.enabled,
+      snoozeMinutes: snoozeMinutes ?? this.snoozeMinutes,
+      date: newDays.isEmpty ? date : null,
+      managedBy: managedBy,
+      editedAt: DateTime.now().millisecondsSinceEpoch,
+    );
+  }
+
   factory AlarmSpec.fromMap(Map<dynamic, dynamic> m) => AlarmSpec(
     id: m['id'] as String,
     hour: m['hour'] as int,
@@ -228,6 +266,9 @@ class AlarmSpec {
     snoozeMinutes: (m['snooze_minutes'] ?? 9) as int,
     skipNext: (m['skip_next'] ?? false) as bool,
     next: m['next'] as int?,
+    date: m['date'] as String?,
+    managedBy: (m['managed_by'] ?? '') as String,
+    editedAt: ((m['edited_at'] ?? 0) as num).toInt(),
   );
 
   Map<String, dynamic> toMap() => {
@@ -239,6 +280,9 @@ class AlarmSpec {
     'enabled': enabled,
     'snooze_minutes': snoozeMinutes,
     'skip_next': skipNext,
+    'date': date,
+    'managed_by': managedBy,
+    'edited_at': editedAt,
   };
 }
 
@@ -300,7 +344,9 @@ abstract class KioskPlatform {
   // Alarms
   Future<List<AlarmSpec>> getAlarms();
   Future<void> upsertAlarm(AlarmSpec alarm);
-  Future<void> removeAlarm(String id);
+
+  /// [byUser]: deleted by hand in the app (reported to HA as `alarm_deleted`).
+  Future<void> removeAlarm(String id, {bool byUser = false});
   Future<void> stopAlarm();
   Future<void> snoozeAlarm();
   Future<void> setAlarmEnabled(String id, bool enabled);

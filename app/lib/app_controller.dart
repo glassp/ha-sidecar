@@ -68,6 +68,8 @@ class AppController extends ChangeNotifier {
     'companion_restarted',
     'companion_restart_gave_up',
     'alarm_skipped',
+    'alarm_edited',
+    'alarm_deleted',
     'alarms_muted',
     'alarms_unmuted',
     'timer_started',

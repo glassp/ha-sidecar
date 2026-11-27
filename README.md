@@ -11,7 +11,7 @@ companion app** for the dashboard and a small **sidecar app** for everything the
 | On-device PIN exit | Tap the hidden PIN corner (top left by default, movable; your taps still reach the app below) 5x, enter PIN. Works without the Flutter engine running |
 | Foreground the HA app | Intent-based (`bring_to_front`, optional `homeassistant://navigate/` deep link), never restarts the app |
 | Remote enable/disable | HA switch `Kiosk lockdown` (remote *enable* needs a PIN to exist on the device) |
-| Native alarms | `AlarmManager.setAlarmClock` - shows up as the system "next alarm", rings over lock screen/kiosk, snooze/dismiss, HA services + entities |
+| Native alarms | `AlarmManager.setAlarmClock` - shows up as the system "next alarm", rings over lock screen/kiosk, snooze/dismiss, HA services + entities. One-shots can be pinned to a date; alarms set by an integration carry a `managed_by` marker (shown in the app, still editable), and edits made in the app are reported back (`alarm_edited` / `alarm_deleted` events, `edited_at` in the Alarms sensor) |
 | OS update | `update` entity; detection via the device-owner `onSystemUpdatePending` callback; "install" taps through the system update screen via the accessibility service |
 | Screen control, brightness, reboot | Buttons/numbers in HA |
 | Brightness | Day / idle-dim / night / **night light on presence**, fading, all settable as entities ([docs/DISPLAY.md](docs/DISPLAY.md)) |

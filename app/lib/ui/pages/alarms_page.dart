@@ -80,7 +80,10 @@ class AlarmsPage extends StatelessWidget {
                         ),
                       ),
                       onDismissed: (_) async {
-                        await controller.platform.removeAlarm(a.id);
+                        await controller.platform.removeAlarm(
+                          a.id,
+                          byUser: true,
+                        );
                         await controller.refresh();
                       },
                       child: InkWell(
@@ -115,7 +118,9 @@ class AlarmsPage extends StatelessWidget {
                                       [
                                         if (a.label.isNotEmpty) a.label,
                                         a.days.isEmpty
-                                            ? 'alarms.once'.tr()
+                                            ? (a.date != null
+                                                  ? _onDate(a.date!)
+                                                  : 'alarms.once'.tr())
                                             : (a.days.length == 7
                                                   ? 'alarms.every_day'.tr()
                                                   : a.days
@@ -126,6 +131,10 @@ class AlarmsPage extends StatelessWidget {
                                                         )
                                                         .join(' ')),
                                         if (a.skipNext) 'alarms.skipping'.tr(),
+                                        if (a.managed)
+                                          a.editedAt > 0
+                                              ? 'alarms.edited'.tr()
+                                              : 'alarms.managed'.tr(),
                                       ].join(' · '),
                                       style: t.textTheme.bodyMedium?.copyWith(
                                         color: t.colorScheme.onSurfaceVariant,
@@ -138,15 +147,7 @@ class AlarmsPage extends StatelessWidget {
                                 value: a.enabled,
                                 onChanged: (v) async {
                                   await controller.platform.upsertAlarm(
-                                    AlarmSpec(
-                                      id: a.id,
-                                      hour: a.hour,
-                                      minute: a.minute,
-                                      days: a.days,
-                                      label: a.label,
-                                      enabled: v,
-                                      snoozeMinutes: a.snoozeMinutes,
-                                    ),
+                                    a.editedByUser(enabled: v),
                                   );
                                   await controller.refresh();
                                 },
@@ -294,16 +295,26 @@ Future<void> editAlarm(
     ),
   );
   if (save == true) {
+    final sortedDays = days.toList()..sort();
     await c.platform.upsertAlarm(
-      AlarmSpec(
-        id: existing?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
-        hour: time.hour,
-        minute: time.minute,
-        days: days.toList()..sort(),
-        label: label.text.trim(),
-        enabled: true,
-        snoozeMinutes: snooze,
-      ),
+      existing != null
+          ? existing.editedByUser(
+              hour: time.hour,
+              minute: time.minute,
+              days: sortedDays,
+              label: label.text.trim(),
+              enabled: true,
+              snoozeMinutes: snooze,
+            )
+          : AlarmSpec(
+              id: DateTime.now().microsecondsSinceEpoch.toString(),
+              hour: time.hour,
+              minute: time.minute,
+              days: sortedDays,
+              label: label.text.trim(),
+              enabled: true,
+              snoozeMinutes: snooze,
+            ),
     );
     await c.refresh();
   }
@@ -383,4 +394,17 @@ class _MuteCard extends StatelessWidget {
       ],
     );
   }
+}
+
+/// "Fri 27/11" / "Fr 27.11." for a one-shot on a fixed day.
+String _onDate(String iso) {
+  final d = DateTime.tryParse(iso);
+  if (d == null) return iso;
+  return 'alarms.on_date'.tr(
+    namedArgs: {
+      'weekday': _dayNames()[d.weekday - 1],
+      'day': '${d.day}',
+      'month': '${d.month}',
+    },
+  );
 }

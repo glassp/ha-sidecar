@@ -169,13 +169,19 @@ object PlatformChannel {
                 val alarm = Alarm.fromJson(JSONObject(map))
                 AlarmScheduler.schedule(ctx, alarm) // throws if exact alarms are not permitted: do not persist then
                 AlarmStore.upsert(ctx, alarm)
+                // a change made by hand in the app (the UI sets edited_at); remote updates arrive with 0
+                if (alarm.editedAt > 0) EventBus.emit("alarm_edited", alarm.toMap())
                 EventBus.emit("status_changed")
                 result.success(alarm.toMap())
             }
             "removeAlarm" -> {
                 val id = call.argument<String>("id").orEmpty()
+                val removed = AlarmStore.get(ctx, id)
                 AlarmScheduler.cancel(ctx, id)
                 AlarmStore.remove(ctx, id)
+                if (removed != null && call.argument<Boolean>("by_user") == true) {
+                    EventBus.emit("alarm_deleted", removed.toMap())
+                }
                 EventBus.emit("status_changed")
                 result.success(null)
             }
