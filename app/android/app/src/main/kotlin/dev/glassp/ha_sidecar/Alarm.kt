@@ -134,6 +134,7 @@ object AlarmScheduler {
         val at = alarm.nextTriggerMillis()
         if (at == null) {
             am.cancel(firePendingIntent(ctx, alarm.id))
+            UpcomingAlarm.refresh(ctx)
             return
         }
         val show = PendingIntent.getActivity(
@@ -141,10 +142,12 @@ object AlarmScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         am.setAlarmClock(AlarmManager.AlarmClockInfo(at, show), firePendingIntent(ctx, alarm.id))
+        UpcomingAlarm.refresh(ctx)
     }
 
     fun cancel(ctx: Context, id: String) {
         ctx.getSystemService(AlarmManager::class.java).cancel(firePendingIntent(ctx, id))
+        UpcomingAlarm.refresh(ctx)
     }
 
     fun rescheduleAll(ctx: Context) {
@@ -184,6 +187,21 @@ object AlarmEngine {
                 mapOf("until" to until.takeIf { it > 0 && it != Long.MAX_VALUE }),
             )
         }
+        EventBus.emit("status_changed")
+        UpcomingAlarm.refresh(ctx)
+    }
+
+    /**
+     * Skip the next ring of [alarm] (idempotent, unlike [skipNext] which toggles): one-shots are switched off,
+     * repeating alarms skip their next occurrence. Reported as `alarm_skipped` with [reason].
+     */
+    fun skipOccurrence(ctx: Context, alarm: Alarm, reason: String) {
+        val changed = if (alarm.days.isEmpty()) alarm.copy(enabled = false, snoozedUntil = 0)
+        else alarm.copy(skipNext = true, snoozedUntil = 0)
+        if (changed == alarm) return
+        AlarmStore.upsert(ctx, changed)
+        AlarmScheduler.schedule(ctx, changed)
+        EventBus.emit("alarm_skipped", mapOf("id" to alarm.id, "label" to alarm.label, "reason" to reason))
         EventBus.emit("status_changed")
     }
 
