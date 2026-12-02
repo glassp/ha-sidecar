@@ -57,6 +57,18 @@ data class Alarm(
         return null
     }
 
+    /**
+     * A managed, dated one-shot whose moment is more than [PURGE_AFTER_MS] in the past and that isn't snoozed:
+     * it rang or was skipped and can never ring again, so it only clutters the list.
+     * Alarms set by hand and repeating alarms are never "done".
+     */
+    fun isDone(now: Long = System.currentTimeMillis()): Boolean {
+        if (managedBy.isBlank() || days.isNotEmpty() || date == null || snoozedUntil > now) return false
+        val on = runCatching { LocalDate.parse(date) }.getOrNull() ?: return false
+        val at = on.atTime(hour, minute).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        return now - at > PURGE_AFTER_MS
+    }
+
     fun toJson(): JSONObject = JSONObject()
         .put("id", id).put("hour", hour).put("minute", minute)
         .put("days", JSONArray(days.sorted()))
@@ -72,6 +84,8 @@ data class Alarm(
     )
 
     companion object {
+        const val PURGE_AFTER_MS = 60 * 60_000L
+
         fun fromJson(o: JSONObject): Alarm {
             val d = o.optJSONArray("days") ?: JSONArray()
             return Alarm(
@@ -113,6 +127,19 @@ object AlarmStore {
     fun remove(ctx: Context, id: String) {
         save(ctx, all(ctx).filter { it.id != id })
     }
+
+    /**
+     * Drops managed alarms that are [Alarm.isDone] (never [keep], the one ringing right now). Not reported as
+     * `alarm_deleted`, which means "deleted by hand"; whoever manages them only sees them leave the Alarms sensor.
+     * @return the ids removed.
+     */
+    fun purgeDone(ctx: Context, now: Long = System.currentTimeMillis(), keep: String? = null): List<String> {
+        val list = all(ctx)
+        val done = list.filter { it.id != keep && it.isDone(now) }
+        if (done.isEmpty()) return emptyList()
+        save(ctx, list - done.toSet())
+        return done.map { it.id }
+    }
 }
 
 /**
@@ -145,12 +172,22 @@ object AlarmScheduler {
         UpcomingAlarm.refresh(ctx)
     }
 
+    /** [AlarmStore.purgeDone] plus cancelling their (long expired) fire intents; tells HA the list changed. */
+    fun purgeDone(ctx: Context, now: Long = System.currentTimeMillis()) {
+        val removed = AlarmStore.purgeDone(ctx, now, keep = AlarmService.ringingId)
+        if (removed.isEmpty()) return
+        val am = ctx.getSystemService(AlarmManager::class.java)
+        removed.forEach { am.cancel(firePendingIntent(ctx, it)) }
+        EventBus.emit("status_changed")
+    }
+
     fun cancel(ctx: Context, id: String) {
         ctx.getSystemService(AlarmManager::class.java).cancel(firePendingIntent(ctx, id))
         UpcomingAlarm.refresh(ctx)
     }
 
     fun rescheduleAll(ctx: Context) {
+        purgeDone(ctx)
         AlarmStore.all(ctx).forEach { schedule(ctx, it) }
     }
 

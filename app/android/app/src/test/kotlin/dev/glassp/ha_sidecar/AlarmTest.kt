@@ -1,6 +1,8 @@
 package dev.glassp.ha_sidecar
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.LocalDate
@@ -58,5 +60,25 @@ class AlarmTest {
         val after = a.copy(enabled = a.days.isNotEmpty(), snoozedUntil = 0, skipNext = false)
         assertEquals("2026-11-30", after.date)
         assertEquals("sleep_tracker", after.managedBy)
+    }
+
+    @Test fun managedDatedOneShotIsDoneAnHourAfterItsMoment() {
+        val a = Alarm("a", 8, 0, date = "2026-12-03", managedBy = "sleep_assistant", enabled = false)
+        assertFalse(a.isDone(at("2026-12-03", 8, 30)))
+        assertTrue(a.isDone(at("2026-12-03", 9, 1)))
+        assertTrue(a.copy(enabled = true).isDone(at("2026-12-04", 0, 0)))
+    }
+
+    @Test fun futureSkippedManagedAlarmIsKept() {
+        val a = Alarm("a", 8, 0, date = "2026-12-04", managedBy = "sleep_assistant", enabled = false)
+        assertFalse(a.isDone(at("2026-12-03", 12, 0)))
+    }
+
+    @Test fun handSetRepeatingUndatedOrSnoozedAlarmsAreNeverDone() {
+        val later = at("2026-12-05", 0, 0)
+        assertFalse(Alarm("a", 8, 0, date = "2026-12-03").isDone(later))
+        assertFalse(Alarm("a", 8, 0, days = setOf(1), date = "2026-12-03", managedBy = "x").isDone(later))
+        assertFalse(Alarm("a", 8, 0, managedBy = "x", enabled = false).isDone(later))
+        assertFalse(Alarm("a", 8, 0, date = "2026-12-03", managedBy = "x", snoozedUntil = later + 1).isDone(later))
     }
 }
