@@ -12,7 +12,8 @@
     "required": "Erforderlich",
     "save": "Speichern",
     "set": "Gesetzt",
-    "turn_on": "Einschalten"
+    "turn_on": "Einschalten",
+    "undo": "Rückgängig"
   },
   "nav": {
     "home": "Start",
@@ -564,6 +565,11 @@
       "why": "Wecker und die Kameraanzeige erscheinen als Benachrichtigungen, und Android braucht eine, um den Sidecar am Laufen zu halten.",
       "hint": "Wähle im Dialog \"Zulassen\"."
     },
+    "background_location": {
+      "title": "Standort immer",
+      "why": "Zu Hause wird Home Assistant über die interne Adresse erreicht. Android verrät einer App im Hintergrund nur mit Standort „immer“, in welchem WLAN sie ist – sonst erkennt der Sidecar das Zuhause nicht und bleibt eventuell getrennt.",
+      "hint": "Auf der Seite, die Android öffnet, „Immer zulassen“ wählen."
+    },
     "battery": {
       "title": "Keine Akkubeschränkungen",
       "why": "Verhindert, dass Android den Sidecar im Hintergrund pausiert, wodurch Wecker verstummen und die Verbindung zu Home Assistant abreißen würde.",
@@ -654,12 +660,11 @@
     "empty_desc": "Tippe auf \"Wecker hinzufügen\" oder erstelle einen per Home-Assistant-Automation.",
     "once": "Einmal",
     "every_day": "Jeden Tag",
-    "swipe_hint": "Wische einen Wecker nach links, um ihn zu löschen.",
+    "swipe_hint": "Wische einen Wecker nach links, um ihn zu löschen. Halte einen wiederkehrenden Wecker gedrückt, um sein nächstes Klingeln auszulassen.",
     "new": "Neuer Wecker",
     "edit": "Wecker bearbeiten",
     "label": "Bezeichnung (optional)",
     "repeat": "Wiederholen",
-    "rings_once": "Klingelt einmal",
     "repeats_days": "Wiederholt sich an den gewählten Tagen",
     "snooze": "Schlummern",
     "skipping": "nächster entfällt",
@@ -672,13 +677,28 @@
     "mute_week": "1 Woche",
     "mute_forever": "Bis ich es ausschalte",
     "on_date": "{weekday} {day}.{month}.",
-    "managed": "von Home Assistant verwaltet",
-    "edited": "von Hand geändert"
+    "managed": "verwaltet von {by}",
+    "edited": "verwaltet von {by}, von Hand geändert",
+    "on_date_year": "{weekday} {day}.{month}.{year}",
+    "passed": "vorbei",
+    "remove_past": "Vergangene Wecker entfernen",
+    "deleted": "Wecker gelöscht",
+    "show_managed": "Verwaltete Wecker anzeigen",
+    "show_managed_hidden": "Verwaltete Wecker anzeigen ({} ausgeblendet)",
+    "managed_hint": "Home Assistant ({by}) hält diesen Wecker aktuell. Es erfährt von deiner Änderung und kann den Wecker erneut setzen.",
+    "pick_date": "Tag wählen (optional)",
+    "clear_date": "Tag entfernen",
+    "rings_on": "Klingelt einmal am {}",
+    "rings_today": "Klingelt einmal, heute",
+    "rings_tomorrow": "Klingelt einmal, morgen",
+    "date_passed": "Dieser Zeitpunkt ist schon vorbei. Wähle einen späteren Tag oder eine spätere Zeit."
   },
   "alarm": {
     "ringing": "Wecker",
     "snooze": "Schlummern",
-    "dismiss": "Beenden"
+    "dismiss": "Beenden",
+    "up": "Aufgestanden",
+    "up_hint": "Restliche Wecker heute aus"
   },
   "wiz": {
     "progress": "Schritt {n} von {total}",
@@ -849,7 +869,8 @@
     "policy_always": "Immer",
     "policy_home": "Nur Heimnetz",
     "allow_location": "Standort erlauben, um den WLAN-Namen zu lesen",
-    "add_current": "„{name}“ hinzufügen"
+    "add_current": "„{name}“ hinzufügen",
+    "allow_background_location": "Standort immer erlauben (Heim-WLAN im Hintergrund)"
   },
   "voice": {
     "listening": "Ich höre zu …",

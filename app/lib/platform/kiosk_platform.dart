@@ -55,6 +55,9 @@ class DeviceStatus {
   bool get notificationsGranted => _b('notifications_granted');
   bool get batteryUnrestricted => _b('battery_unrestricted');
   bool get fullScreenIntentGranted => _b('full_screen_intent_granted');
+
+  /// Location "all the time": the Wi-Fi name (home network?) stays readable while the app is in the background.
+  bool get backgroundLocationGranted => _b('background_location_granted');
   List<String> get companionPackages =>
       (raw['companion_packages'] as List? ?? const []).cast<String>();
   bool get glanceShowing => _b('glance_showing');
@@ -232,7 +235,11 @@ class AlarmSpec {
 
   bool get managed => managedBy.isNotEmpty;
 
-  /// The same alarm as changed by hand in the app: keeps date and manager, marks the edit.
+  /// A dated one-shot whose moment has passed: it will never ring again (the native side reports no [next]).
+  bool get expired => date != null && days.isEmpty && enabled && next == null;
+
+  /// The same alarm as changed by hand in the app: keeps date, manager and "skip next", marks the edit.
+  /// [date] sets the day of a one-shot, [clearDate] removes it; repeating alarms never keep a date.
   AlarmSpec editedByUser({
     int? hour,
     int? minute,
@@ -240,6 +247,9 @@ class AlarmSpec {
     String? label,
     bool? enabled,
     int? snoozeMinutes,
+    String? date,
+    bool clearDate = false,
+    bool? skipNext,
   }) {
     final newDays = days ?? this.days;
     return AlarmSpec(
@@ -250,7 +260,8 @@ class AlarmSpec {
       label: label ?? this.label,
       enabled: enabled ?? this.enabled,
       snoozeMinutes: snoozeMinutes ?? this.snoozeMinutes,
-      date: newDays.isEmpty ? date : null,
+      skipNext: newDays.isEmpty ? false : (skipNext ?? this.skipNext),
+      date: newDays.isEmpty && !clearDate ? (date ?? this.date) : null,
       managedBy: managedBy,
       editedAt: DateTime.now().millisecondsSinceEpoch,
     );
@@ -349,6 +360,9 @@ abstract class KioskPlatform {
   Future<void> removeAlarm(String id, {bool byUser = false});
   Future<void> stopAlarm();
   Future<void> snoozeAlarm();
+
+  /// Dismiss and switch off the rest of today's alarms of the same manager (managed alarms only).
+  Future<void> upAlarm();
   Future<void> setAlarmEnabled(String id, bool enabled);
 
   /// Repeating alarm: skip its next occurrence (again to undo); one-shot: disable. [id] null = the next alarm.

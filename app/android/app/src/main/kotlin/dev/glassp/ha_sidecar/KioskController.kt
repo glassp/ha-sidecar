@@ -366,6 +366,7 @@ object KioskController {
             "cfg" to DisplayConfig.get(ctx),
             "notifications_granted" to notificationsGranted(ctx),
             "battery_unrestricted" to ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName),
+            "background_location_granted" to NetworkMonitor.backgroundLocationGranted(ctx),
             "full_screen_intent_granted" to
                 (Build.VERSION.SDK_INT < 34 || ctx.getSystemService(android.app.NotificationManager::class.java).canUseFullScreenIntent()),
             "companion_packages" to COMPANION_PACKAGES.filter { isInstalled(ctx, it) },

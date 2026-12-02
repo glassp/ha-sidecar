@@ -10,6 +10,7 @@ class NetworkState {
     this.vpn = false,
     this.ssid,
     this.locationGranted = false,
+    this.backgroundLocationGranted = false,
   });
 
   final bool connected;
@@ -22,6 +23,9 @@ class NetworkState {
   final String? ssid;
   final bool locationGranted;
 
+  /// Location "all the time": without it the Wi-Fi name is unknown while the app runs in the background.
+  final bool backgroundLocationGranted;
+
   factory NetworkState.fromMap(Map<dynamic, dynamic>? m) => m == null
       ? const NetworkState()
       : NetworkState(
@@ -32,6 +36,7 @@ class NetworkState {
           vpn: m['vpn'] == true,
           ssid: m['ssid'] as String?,
           locationGranted: m['location_granted'] == true,
+          backgroundLocationGranted: m['background_location_granted'] == true,
         );
 }
 

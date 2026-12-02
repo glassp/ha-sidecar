@@ -12,7 +12,8 @@
     "required": "Required",
     "save": "Save",
     "set": "Set",
-    "turn_on": "Turn on"
+    "turn_on": "Turn on",
+    "undo": "Undo"
   },
   "nav": {
     "home": "Home",
@@ -564,6 +565,11 @@
       "why": "Alarms and the camera indicator are shown as notifications, and Android needs one to keep the sidecar running.",
       "hint": "Choose \"Allow\" in the dialog."
     },
+    "background_location": {
+      "title": "Location all the time",
+      "why": "Home Assistant is reached on its internal address at home. Android only tells an app in the background which Wi-Fi it is on with location \"all the time\", otherwise the sidecar cannot tell it is at home and may stay disconnected.",
+      "hint": "Choose \"Allow all the time\" on the page Android opens."
+    },
     "battery": {
       "title": "No battery restrictions",
       "why": "Stops Android from pausing the sidecar in the background, which would silence alarms and drop the Home Assistant connection.",
@@ -654,12 +660,11 @@
     "empty_desc": "Tap \"Add alarm\" or create one from a Home Assistant automation.",
     "once": "Once",
     "every_day": "Every day",
-    "swipe_hint": "Swipe an alarm to the left to delete it.",
+    "swipe_hint": "Swipe an alarm to the left to delete it. Long-press a repeating alarm to skip its next ring.",
     "new": "New alarm",
     "edit": "Edit alarm",
     "label": "Label (optional)",
     "repeat": "Repeat",
-    "rings_once": "Rings once",
     "repeats_days": "Repeats on the chosen days",
     "snooze": "Snooze",
     "skipping": "skipping next",
@@ -672,13 +677,28 @@
     "mute_week": "1 week",
     "mute_forever": "Until I turn it off",
     "on_date": "{weekday} {day}/{month}",
-    "managed": "managed by Home Assistant",
-    "edited": "changed by hand"
+    "managed": "managed by {by}",
+    "edited": "managed by {by}, changed by hand",
+    "on_date_year": "{weekday} {day}/{month}/{year}",
+    "passed": "passed",
+    "remove_past": "Remove past alarms",
+    "deleted": "Alarm deleted",
+    "show_managed": "Show managed alarms",
+    "show_managed_hidden": "Show managed alarms ({} hidden)",
+    "managed_hint": "Home Assistant ({by}) keeps this alarm up to date. It is told about your change and may set the alarm again.",
+    "pick_date": "Pick a day (optional)",
+    "clear_date": "Remove the day",
+    "rings_on": "Rings once on {}",
+    "rings_today": "Rings once, today",
+    "rings_tomorrow": "Rings once, tomorrow",
+    "date_passed": "This moment has already passed. Pick a later day or time."
   },
   "alarm": {
     "ringing": "Alarm",
     "snooze": "Snooze",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "up": "I'm up",
+    "up_hint": "Turn off the rest of today's alarms"
   },
   "wiz": {
     "progress": "Step {n} of {total}",
@@ -849,7 +869,8 @@
     "policy_always": "Always",
     "policy_home": "Home network only",
     "allow_location": "Allow location to read the Wi-Fi name",
-    "add_current": "Add “{name}\\u201d"
+    "add_current": "Add “{name}\\u201d",
+    "allow_background_location": "Allow location all the time (home Wi-Fi in the background)"
   },
   "voice": {
     "listening": "Listening…",

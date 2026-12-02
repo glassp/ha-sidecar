@@ -151,6 +151,12 @@ object PlatformChannel {
                 val perm = when (call.argument<String>("name")) {
                     "camera" -> android.Manifest.permission.CAMERA
                     "location" -> android.Manifest.permission.ACCESS_FINE_LOCATION
+                    // Android 10: the dialog offers "Allow all the time"; 11+: Android opens the app's location
+                    // settings page for it. Foreground location must be granted first.
+                    "background_location" ->
+                        if (Build.VERSION.SDK_INT < 29) return result.success(null)
+                        else if (!NetworkMonitor.locationGranted(ctx)) android.Manifest.permission.ACCESS_FINE_LOCATION
+                        else android.Manifest.permission.ACCESS_BACKGROUND_LOCATION
                     "notifications" ->
                         if (Build.VERSION.SDK_INT >= 33) android.Manifest.permission.POST_NOTIFICATIONS
                         else return result.success(null)
@@ -191,6 +197,10 @@ object PlatformChannel {
             }
             "snoozeAlarm" -> {
                 AlarmService.snooze(ctx)
+                result.success(null)
+            }
+            "upAlarm" -> {
+                AlarmService.up(ctx)
                 result.success(null)
             }
             "setAlarmEnabled" -> {

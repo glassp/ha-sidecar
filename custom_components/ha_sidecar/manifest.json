@@ -1,7 +1,13 @@
 {
   "domain": "ha_sidecar",
   "name": "HA Sidecar",
-  "codeowners": [],
+  "categories": [
+    "ai_voice.voice_assistants",
+    "presence_location.phones_companion_apps"
+  ],
+  "codeowners": [
+    "@glassp"
+  ],
   "config_flow": true,
   "dependencies": [
     "assist_pipeline",

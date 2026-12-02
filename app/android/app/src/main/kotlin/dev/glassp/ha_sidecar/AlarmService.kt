@@ -25,6 +25,8 @@ class AlarmService : Service() {
         const val ACTION_RING = "dev.glassp.ha_sidecar.RING"
         const val ACTION_STOP = "dev.glassp.ha_sidecar.STOP"
         const val ACTION_SNOOZE = "dev.glassp.ha_sidecar.SNOOZE"
+        /** Dismiss and switch off the rest of today's alarms of the same manager (managed alarms only). */
+        const val ACTION_UP = "dev.glassp.ha_sidecar.UP"
         const val ACTION_RING_TIMER = "dev.glassp.ha_sidecar.RING_TIMER"
         const val ACTION_ENDED = "dev.glassp.ha_sidecar.ALARM_ENDED"
         private const val CHANNEL = "alarm"
@@ -63,6 +65,7 @@ class AlarmService : Service() {
 
         fun stop(ctx: Context) = ctx.startService(Intent(ctx, AlarmService::class.java).setAction(ACTION_STOP))
         fun snooze(ctx: Context) = ctx.startService(Intent(ctx, AlarmService::class.java).setAction(ACTION_SNOOZE))
+        fun up(ctx: Context) = ctx.startService(Intent(ctx, AlarmService::class.java).setAction(ACTION_UP))
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -79,6 +82,10 @@ class AlarmService : Service() {
             ACTION_RING_TIMER -> startRingingTimer(intent.getStringExtra("id"))
             ACTION_STOP -> finishRinging(snooze = false, reason = "dismissed")
             ACTION_SNOOZE -> finishRinging(snooze = true, reason = "snoozed")
+            ACTION_UP -> {
+                AlarmEngine.skipRestOfDay(this, current)
+                finishRinging(snooze = false, reason = "up")
+            }
             else -> stopSelf()
         }
         return START_NOT_STICKY
@@ -226,6 +233,12 @@ class AlarmService : Service() {
             .setFullScreenIntent(fullScreen, true)
             .addAction(action(if (timer != null) "+1 min" else "Snooze", ACTION_SNOOZE))
             .addAction(action("Dismiss", ACTION_STOP))
+            .apply {
+                // managed alarms (with fallbacks after them): "up" also switches off the rest of today's
+                if (timer == null && alarm?.managedBy?.isNotBlank() == true) {
+                    addAction(action(if (java.util.Locale.getDefault().language == "de") "Aufgestanden" else "I'm up", ACTION_UP))
+                }
+            }
             .build()
     }
 

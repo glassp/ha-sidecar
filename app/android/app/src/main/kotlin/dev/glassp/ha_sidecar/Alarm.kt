@@ -211,6 +211,33 @@ object AlarmEngine {
         return true
     }
 
+    /**
+     * "I'm up": the other one-shot alarms of the same manager that would still ring today are switched off
+     * (fallbacks included), right here on the phone, so this works without a connection to Home Assistant.
+     * Alarms set by hand and repeating alarms are never touched. @return the ids switched off.
+     */
+    fun skipRestOfDay(ctx: Context, ringing: Alarm?, now: Long = System.currentTimeMillis()): List<String> {
+        if (ringing == null) return emptyList()
+        val manager = ringing.managedBy.ifBlank { null } ?: return emptyList()
+        val zone = ZoneId.systemDefault()
+        val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        val skipped = mutableListOf<String>()
+        for (alarm in AlarmStore.all(ctx)) {
+            if (alarm.id == ringing.id || alarm.managedBy != manager || alarm.days.isNotEmpty()) continue
+            val next = alarm.nextTriggerMillis(now) ?: continue
+            if (Instant.ofEpochMilli(next).atZone(zone).toLocalDate() != today) continue
+            val off = alarm.copy(enabled = false, snoozedUntil = 0)
+            AlarmStore.upsert(ctx, off)
+            AlarmScheduler.schedule(ctx, off)
+            skipped += alarm.id
+        }
+        if (skipped.isNotEmpty()) {
+            EventBus.emit("alarms_skipped_today", mapOf("ids" to skipped, "managed_by" to manager, "by" to ringing.id))
+            EventBus.emit("status_changed")
+        }
+        return skipped
+    }
+
     private fun nextAlarm(ctx: Context): Alarm? =
         AlarmStore.all(ctx).filter { it.nextTriggerMillis() != null }.minByOrNull { it.nextTriggerMillis()!! }
 }

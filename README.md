@@ -38,7 +38,11 @@ Assistant lists it as a discovered device, you press Configure, choose the devic
 entity ids, so a single underscore separates prefix and name.) The prefix is fixed once created; the name can be renamed.
 
 Connection: the tablet knows an internal and an external Home Assistant address and picks by network (home Wi-Fi, Ethernet,
-VPN); the persistent connection can be limited to the home network. Details in [docs/PAIRING.md](docs/PAIRING.md).
+VPN); the persistent connection can be limited to the home network. Android tells an app in the background which
+Wi-Fi it is on only with location **"Allow all the time"**: grant it (System → permissions, or the chip under *Home
+networks*) when home Wi-Fi names are set, otherwise the sidecar cannot tell it is at home once its UI is closed. Network
+changes are picked up by network callbacks from the keep-alive service; on Android 12+ the Wi-Fi name comes with the
+callback itself. Details in [docs/PAIRING.md](docs/PAIRING.md).
 
 Brightness is a percentage in the app by default (raw Android values 0-255 are an opt-in under System > Developer
 options). In Home Assistant every brightness has two entities, `..._brightness_percentage` (0-100) and

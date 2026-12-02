@@ -60,6 +60,9 @@ class AppController extends ChangeNotifier {
   bool setupDone = false;
   String setupMode = 'kiosk';
 
+  /// Alarms page: list the alarms an integration keeps up to date (e.g. the sleep assistant).
+  bool showManagedAlarms = true;
+
   /// Events worth surfacing to HA as `ha_sidecar_event` bus events.
   static const _forwarded = {
     'alarm_ringing',
@@ -68,6 +71,7 @@ class AppController extends ChangeNotifier {
     'companion_restarted',
     'companion_restart_gave_up',
     'alarm_skipped',
+    'alarms_skipped_today',
     'alarm_edited',
     'alarm_deleted',
     'alarms_muted',
@@ -98,6 +102,7 @@ class AppController extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     setupDone = prefs.getBool('setup_done') ?? false;
     setupMode = prefs.getString('setup_mode') ?? 'kiosk';
+    showManagedAlarms = prefs.getBool('show_managed_alarms') ?? true;
     settings = await ConnectionSettings.load();
     status = await platform.getStatus();
     network = NetworkState.fromMap(status.network);
@@ -121,6 +126,15 @@ class AppController extends ChangeNotifier {
     setupMode = mode;
     await (await SharedPreferences.getInstance()).setString('setup_mode', mode);
     notifyListeners();
+  }
+
+  Future<void> setShowManagedAlarms(bool show) async {
+    showManagedAlarms = show;
+    notifyListeners();
+    await (await SharedPreferences.getInstance()).setBool(
+      'show_managed_alarms',
+      show,
+    );
   }
 
   Future<void> restartSetup() async {

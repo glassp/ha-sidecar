@@ -1454,6 +1454,15 @@ class HomeNetworksSetting extends StatelessWidget {
                     label: Text('net.allow_location'.tr()),
                     onPressed: () => c.platform.requestPermission('location'),
                   )
+                else if (s.homeSsids.isNotEmpty &&
+                    !c.network.backgroundLocationGranted)
+                  // home Wi-Fi names only help in the background with location "all the time"
+                  ActionChip(
+                    avatar: const Icon(Icons.wifi_find, size: 18),
+                    label: Text('net.allow_background_location'.tr()),
+                    onPressed: () =>
+                        c.platform.requestPermission('background_location'),
+                  )
                 else if (ssid != null && !s.homeSsids.contains(ssid))
                   ActionChip(
                     avatar: const Icon(Icons.add, size: 18),

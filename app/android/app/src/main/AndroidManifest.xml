@@ -23,6 +23,8 @@
     <!-- only to read the Wi-Fi name for home-network detection -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- "Allow all the time": the Wi-Fi name (home network?) is only readable in the background with it -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <!-- Hot-corner PIN target + launching the HA app from the background -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />

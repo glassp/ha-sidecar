@@ -56,6 +56,12 @@ final List<PermissionSpec> permissionSpecs = [
     grant: (c) async => c.platform.requestPermission('notifications'),
   ),
   PermissionSpec(
+    id: 'background_location',
+    icon: Icons.wifi_find,
+    granted: (s) => s.backgroundLocationGranted,
+    grant: (c) async => c.platform.requestPermission('background_location'),
+  ),
+  PermissionSpec(
     id: 'battery',
     icon: Icons.battery_charging_full,
     granted: (s) => s.batteryUnrestricted,

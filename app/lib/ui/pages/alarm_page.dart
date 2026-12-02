@@ -40,6 +40,8 @@ class _AlarmPageState extends State<AlarmPage> {
     final alarm = c.status.ringingAlarm;
     final label = (alarm?['label'] ?? '') as String;
     final isTimer = alarm?['kind'] == 'timer';
+    final managed =
+        !isTimer && ((alarm?['managed_by'] ?? '') as String).isNotEmpty;
     final use24 = MediaQuery.alwaysUse24HourFormatOf(context);
     final time = DateFormat(
       use24 ? 'HH:mm' : 'h:mm',
@@ -128,6 +130,36 @@ class _AlarmPageState extends State<AlarmPage> {
                           ),
                         ),
                       ),
+                      if (managed) ...[
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 64,
+                          child: OutlinedButton(
+                            key: const Key('alarm-up'),
+                            onPressed: () async {
+                              await c.platform.upAlarm();
+                              await c.platform.closeUi('/alarm');
+                            },
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'alarm.up'.tr(),
+                                  style: const TextStyle(fontSize: 20),
+                                ),
+                                Text(
+                                  'alarm.up_hint'.tr(),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.white60,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

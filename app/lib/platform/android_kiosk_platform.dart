@@ -152,6 +152,9 @@ class AndroidKioskPlatform implements KioskPlatform {
   Future<void> snoozeAlarm() => _call('snoozeAlarm');
 
   @override
+  Future<void> upAlarm() => _call('upAlarm');
+
+  @override
   Future<void> setAlarmEnabled(String id, bool enabled) =>
       _call('setAlarmEnabled', {'id': id, 'enabled': enabled});
 
