@@ -55,6 +55,7 @@ object DisplayConfig {
         // at-a-glance screen
         "glance" to false,
         "glance_after_s" to 300,
+        "glance_color" to "#FFFFFF", // text color of the native clock screen
     )
 
     private val MODES = setOf("auto", "day", "night", "manual")
@@ -97,7 +98,13 @@ object DisplayConfig {
         is Boolean -> value as? Boolean
         is Int -> (value as? Number)?.toInt()?.let { clamp(key, it) }
         is Double -> (value as? Number)?.toDouble()?.coerceIn(0.0, 10.0)
-        is String -> (value as? String)?.let { if (key.endsWith("_dashboard")) DashboardPath.normalize(it) else it.takeIf { v -> validString(key, v) } }
+        is String -> (value as? String)?.let {
+            when {
+                key.endsWith("_dashboard") -> DashboardPath.normalize(it)
+                key.endsWith("_color") -> HexColor.normalize(it)
+                else -> it.takeIf { v -> validString(key, v) }
+            }
+        }
         else -> null
     }
 

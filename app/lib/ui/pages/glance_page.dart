@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_controller.dart';
+import '../color_picker.dart';
 import '../timers.dart';
 
 /// At a glance: clock, date, next alarm and a few Home Assistant values on pure black.
@@ -51,6 +52,9 @@ class _GlancePageState extends State<GlancePage> {
     final next = s.nextAlarmMillis;
     final items = s.glanceItems.take(9).toList();
     final bigClock = items.isEmpty;
+    // everything that is white by default takes the chosen color; secondary text is the same color, fainter
+    final ink = parseHexColor('${s.cfg['glance_color'] ?? ''}') ?? Colors.white;
+    final dim = ink.withValues(alpha: .54);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -87,10 +91,10 @@ class _GlancePageState extends State<GlancePage> {
                               time,
                               maxLines: 1,
                               softWrap: false,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 150,
                                 fontWeight: FontWeight.w400,
-                                color: Colors.white,
+                                color: ink,
                                 height: 1,
                               ),
                             ),
@@ -99,9 +103,9 @@ class _GlancePageState extends State<GlancePage> {
                         const SizedBox(height: 8),
                         Text(
                           date,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 28,
-                            color: Colors.white70,
+                            color: ink.withValues(alpha: .7),
                           ),
                         ),
                         if (next != null) ...[
@@ -109,11 +113,7 @@ class _GlancePageState extends State<GlancePage> {
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
-                                Icons.alarm,
-                                size: 20,
-                                color: Colors.white54,
-                              ),
+                              Icon(Icons.alarm, size: 20, color: dim),
                               const SizedBox(width: 6),
                               Text(
                                 DateFormat(
@@ -122,10 +122,7 @@ class _GlancePageState extends State<GlancePage> {
                                 ).format(
                                   DateTime.fromMillisecondsSinceEpoch(next),
                                 ),
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  color: Colors.white54,
-                                ),
+                                style: TextStyle(fontSize: 20, color: dim),
                               ),
                             ],
                           ),
@@ -143,7 +140,7 @@ class _GlancePageState extends State<GlancePage> {
                                         ? Icons.timer_outlined
                                         : Icons.directions_run,
                                     size: 28,
-                                    color: Colors.white54,
+                                    color: dim,
                                   ),
                                   const SizedBox(width: 12),
                                   Text(
@@ -155,10 +152,10 @@ class _GlancePageState extends State<GlancePage> {
                                         FontFeature.tabularFigures(),
                                       ],
                                       color: tm.paused
-                                          ? Colors.white38
+                                          ? ink.withValues(alpha: .38)
                                           : tm.finished
                                           ? Colors.redAccent
-                                          : Colors.white,
+                                          : ink,
                                     ),
                                   ),
                                   const SizedBox(width: 14),
@@ -166,9 +163,9 @@ class _GlancePageState extends State<GlancePage> {
                                     child: Text(
                                       timerTitle(tm),
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 22,
-                                        color: Colors.white54,
+                                        color: dim,
                                       ),
                                     ),
                                   ),
@@ -189,17 +186,17 @@ class _GlancePageState extends State<GlancePage> {
                                   children: [
                                     Text(
                                       '${i['value']}',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 38,
-                                        color: Colors.white,
+                                        color: ink,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
                                       '${i['name']}',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 16,
-                                        color: Colors.white54,
+                                        color: dim,
                                       ),
                                     ),
                                   ],

@@ -15,6 +15,10 @@
     "turn_on": "Einschalten",
     "undo": "Rückgängig"
   },
+  "color": {
+    "hex": "Hex-Code",
+    "invalid": "Gib einen Hex-Code wie #A67B5B ein"
+  },
   "nav": {
     "home": "Start",
     "kiosk": "Kiosk",
@@ -100,6 +104,11 @@
       "desc": "Optionales zweites Dashboard für den Ruhebildschirm, z. B. Wetter und Temperaturen. Leer = eingebaute Uhr.",
       "help": "Baue es in Home Assistant mit beliebigen Karten (Wetter, Kameras, Temperaturen je Etage). Eine Berührung oder jemand in der Nähe führt zurück zum Haupt-Dashboard. Leer lassen für die eingebaute Uhr.",
       "kw": "url, link, lovelace, bildschirmschoner, wetter, ruhe-dashboard, glance, adresse"
+    },
+    "glance_color": {
+      "title": "Farbe der Uhr",
+      "desc": "Farbe des eingebauten Uhr-Bildschirms. Ein Ruhe-Dashboard behält seine eigenen Farben.",
+      "kw": "farbe, hex, farbwähler, weiß, kaffee, ruhebildschirm, uhr, bildschirmschoner"
     },
     "glance_after": {
       "title": "Ruhebildschirm nach",

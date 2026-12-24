@@ -105,6 +105,11 @@ TEXTS = [
     ("glance_dashboard", "Glance dashboard", "mdi:view-dashboard-outline"),
 ]
 
+# key, name, icon
+COLORS = [
+    ("glance_color", "Glance clock color", "mdi:palette"),
+]
+
 # key, name
 TIMES = [
     ("night_start", "Night starts"),
@@ -238,3 +243,11 @@ class ConfigText(_ConfigMixin, SidecarEntity, TextEntity):
 
     async def async_set_value(self, value: str) -> None:
         await self._write(value)
+
+
+class ConfigColor(ConfigText):
+    """A color as a hex code; the tablet stores and reports `#RRGGBB`."""
+
+    _attr_native_min = 3
+    _attr_native_max = 7
+    _attr_pattern = r"^#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"

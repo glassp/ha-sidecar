@@ -67,6 +67,9 @@ Dashboards with animations or live cameras draw more power than the clock screen
 
 Enable it with `At-a-glance screen`. After `Glance screen after` without touch or presence it shows either your glance
 dashboard (above) or, if none is set, a native black screen with clock, date, next alarm and the glance entities. A touch or detected presence dismisses it (and restarts the idle timer, so it does not pop straight back).
+The clock screen is white; *Clock color* in the app (color picker or hex code) or the text entity `Glance clock color`
+(`#A67B5B`, `A67B5B` or `#RGB`) changes it. Date, alarm, timers and values use the same color, fainter where they were grey;
+a finished timer stays red. A glance dashboard keeps its own colors.
 It does not hold the screen on: use `Keep screen on` (or the system timeout).
 
 ## Other new entities

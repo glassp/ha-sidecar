@@ -15,6 +15,10 @@
     "turn_on": "Turn on",
     "undo": "Undo"
   },
+  "color": {
+    "hex": "Hex code",
+    "invalid": "Enter a hex code such as #A67B5B"
+  },
   "nav": {
     "home": "Home",
     "kiosk": "Kiosk",
@@ -100,6 +104,11 @@
       "desc": "Optional second dashboard for the idle screen, e.g. weather and temperatures. Empty = built-in clock screen.",
       "help": "Build it in Home Assistant with any cards (weather, cameras, floor temperatures). A touch or someone nearby returns to the main dashboard. Leave empty for the built-in clock screen.",
       "kw": "url, link, lovelace, screensaver, weather, idle dashboard, glance dashboard, address"
+    },
+    "glance_color": {
+      "title": "Clock color",
+      "desc": "Color of the built-in clock screen. An idle dashboard keeps its own colors.",
+      "kw": "colour, hex, color picker, white, coffee, idle screen, clock, screensaver"
     },
     "glance_after": {
       "title": "Show the idle screen after",

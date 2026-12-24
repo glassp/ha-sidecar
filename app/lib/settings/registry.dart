@@ -7,6 +7,7 @@ import '../app_controller.dart';
 import '../ha/sidecar_client.dart';
 import '../permissions.dart';
 import '../platform/kiosk_platform.dart';
+import '../ui/color_picker.dart';
 import '../ui/design.dart';
 import '../ui/dialogs.dart';
 import '../ui/setting_widgets.dart';
@@ -220,6 +221,18 @@ List<SettingEntry> buildRegistry(AppController c) {
         title: _t('glance_dashboard', 'title'),
         help: _t('glance_dashboard', 'help'),
         value: str('glance_dashboard', ''),
+      ),
+    ),
+    base(
+      'glance_color',
+      Section.kiosk,
+      dashboards,
+      (ctx) => ColorSetting(
+        icon: Icons.palette_outlined,
+        title: _t('glance_color', 'title'),
+        subtitle: _t('glance_color', 'desc'),
+        value: str('glance_color', '#FFFFFF'),
+        onChanged: (v) => set(ctx, 'glance_color', v),
       ),
     ),
     sliderEntry(
