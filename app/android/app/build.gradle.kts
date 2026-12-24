@@ -64,6 +64,8 @@ flutter {
 
 dependencies {
     // runs the wake word models (openWakeWord, downloaded on the device at runtime, see docs/VOICE.md)
-    implementation("com.google.ai.edge.litert:litert:1.4.0")
+    implementation("com.google.ai.edge.litert:litert:1.4.2")
     testImplementation("junit:junit:4.13.2")
+    // the real JSONObject: android.jar only has stubs that throw in JVM tests
+    testImplementation("org.json:json:20261213")
 }

@@ -22,14 +22,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 17
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
-          flutter-version: 3.50.0
+          flutter-version: 3.50.2
       - run: flutter pub get --enforce-lockfile
       - run: flutter analyze
       - run: flutter test
@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
       # standard library only: the pure-Python parts of the integration (cards, beacon, voice audio); tests that need
@@ -64,13 +64,13 @@ jobs:
       # hassfest, image ghcr.io/home-assistant/hassfest built 2026-10-10:
       - name: hassfest
         run: docker run --rm -v "${{ github.workspace }}":/github/workspace ghcr.io/home-assistant/hassfest@sha256:4b1adfb1e0a37710af0390708eb8000230b80b2193ccffbeed0a901fa9765181
-      # HACS validation, image ghcr.io/hacs/action (tag main) as of 2026-10-10. A `docker://` step is what the action does
+      # HACS validation, image ghcr.io/hacs/action (tag main) as of 2026-12-24. A `docker://` step is what the action does
       # itself, so the runner provides the same environment, event file and workspace mount.
       # HACS reads the repository through the GitHub API, which it cannot do for a private repository (it then reports
       # an invalid hacs.json and manifest of `None`), and it wants repository topics. So it runs once the repository is public.
       - name: HACS validation
         if: ${{ !github.event.repository.private }}
-        uses: docker://ghcr.io/hacs/action@sha256:dc92fdad2f6ffbe74bffb7269d781ea8e064f52d9bb486cdf3925d74e7ab6ebf
+        uses: docker://ghcr.io/hacs/action@sha256:cd00fe11ceb74bd469c8511c32d37020c6bb42542d42d37a75be0878c28912a1 # main, built 2026-11-30
         with:
           category: integration
           comment: "false"
