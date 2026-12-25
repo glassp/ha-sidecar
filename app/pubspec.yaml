@@ -38,7 +38,7 @@ dependencies:
   web_socket_channel: ^3.0.3
   easy_localization: ^3.0.8
   beamer: ^1.7.0
-  material_ui: ^1.11.1
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:
